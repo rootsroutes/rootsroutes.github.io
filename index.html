@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trip Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Живая программа поездки. Источник — Google Doc (публичный экспорт HTML), перечитывается раз в минуту.
+   Изменить документ: DOC_ID ниже. */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16110d);--ink:light-dark(#1d1410,#f6ede2);--soft:light-dark(#6c5a4e,#bba999);--line:light-dark(#ead9c4,#3a2d24);--card:light-dark(#ffffff,#211913);--red:light-dark(#c8102e,#ff5a6e);--gold:#f3b61f;--sky:light-dark(#ffd76a,#2a1d14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+header{background:var(--sky);position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+header h1{font:800 clamp(28px,5.4vw,48px)/1.05 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px;max-width:18ch;position:relative;z-index:1}
+header .sub{font-weight:600;color:light-dark(#5a3d1f,#e6c98f);position:relative;z-index:1;margin:0}
+.sky{display:block;width:100%;height:clamp(110px,18vw,170px);margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap;background:var(--card)}
+nav a.today{background:var(--red);border-color:var(--red);color:#fff}
+.status{font-size:13px;color:var(--soft);padding-block:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#2fa65a;display:inline-block}
+.dot.off{background:#c9a227}
+main{padding-bottom:64px}
+.day{scroll-margin-top:64px;padding-top:28px}
+.day h2{font:800 clamp(20px,3.2vw,26px)/1.1 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.day h2 small{font:600 14px Manrope,sans-serif;color:var(--red)}
+.ev{display:grid;grid-template-columns:minmax(92px,max-content) minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.ev .t{font:800 20px/1.2 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev .t span{display:block;font:600 13px Manrope,sans-serif;color:var(--soft);letter-spacing:0}
+.ev.now{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:14px;padding-inline:12px;border-top-color:transparent}
+.fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}
+.sum{font-size:14px;font-weight:600;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
+.sum::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fold[open]>summary .sum::after{transform:rotate(-135deg) translateY(-1px)}
+.fold>summary:hover .sum{color:var(--red)}
+.day.fold{opacity:.75;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.day.fold[open]{opacity:1}
+.day.fold>summary{padding-bottom:10px}
+.earlier{border-top:1px solid var(--line);padding:12px 0}
+.earlier[open] .ev{opacity:.6}
+nav a.was{color:var(--soft)}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.what{all:unset;cursor:pointer;font-weight:800;font-size:18px;line-height:1.3;display:block}
+.what:hover,.what:focus-visible{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px}
+.who{all:unset;cursor:pointer;font-weight:600;border-bottom:2px solid var(--gold)}
+.who:hover,.who:focus-visible{color:var(--red)}
+.pl{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card)}
+.pl:hover{border-color:var(--red);color:var(--red)}
+.pl svg{flex:none}
+.muted{color:var(--soft)}
+.note{background:var(--card);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:15px}
+.empty{color:var(--soft);padding:14px 0;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,10,5,.55)}
+.dlg{padding:24px 22px 22px;max-height:80vh;overflow:auto}
+.dlg h3{font:800 22px/1.15 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 40px 10px 0}
+.dlg p{margin:0 0 10px}
+.dlg img{border-radius:50%;width:140px;height:140px;object-fit:cover;display:block;margin:0 0 14px}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;cursor:pointer}
+.big{display:flex;margin-top:12px;justify-content:center;background:var(--red);color:#fff;border-color:var(--red)}
+.big:hover{color:#fff;opacity:.9}
+.lbl{font-size:13px;color:var(--soft);font-weight:600;margin:14px 0 4px}
+.err{background:#fde3e3;color:#7a1010;border-radius:10px;padding:12px 14px;margin-top:16px}
+@media(max-width:520px){.ev{grid-template-columns:1fr}.ev .t{font-size:17px}.ev .t span{display:inline;margin-left:8px}}
+@media(prefers-reduced-motion:no-preference){.ev.now .badge{animation:p 2s ease-in-out infinite}}
+@keyframes p{50%{opacity:.6}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1 id="title">Trip Program</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </div>
+  <svg class="sky" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c8102e"/><stop offset="1" stop-color="#8f0b21"/></linearGradient></defs>
+    <circle cx="980" cy="62" r="34" fill="#fff4c9" opacity=".8"/>
+    <path fill="#e9a91a" opacity=".55" d="M0 150 L0 120 L60 120 L60 100 L120 100 L120 125 L200 125 L200 95 L260 95 L260 130 L1200 130 L1200 170 L0 170Z"/>
+    <g id="town" fill="url(#g)"></g>
+    <path fill="#5c0716" d="M520 170 L520 70 L540 70 L540 52 L556 52 L556 30 L566 30 L566 4 L570 4 L574 30 L584 30 L584 52 L600 52 L600 70 L620 70 L620 170Z"/>
+    <rect x="0" y="160" width="1200" height="10" fill="#5c0716"/>
+  </svg>
+</header>
+<nav class="band" aria-label="Days"><div class="wrap" id="days"></div></nav>
+<main class="band"><div class="wrap">
+  <div class="status" id="status"><span class="dot"></span><span>Connecting to the program…</span></div>
+  <div id="prog"></div>
+</div></main>
+<dialog id="dlg"><button class="x" id="x" aria-label="Close">×</button><div class="dlg" id="dlgc"></div></dialog>
+<script>
+{
+const DOC_ID = "1Lj1qV_1OgyUJikvZUlbOs53BjOfWY1Nx1g3aKpA2qVU";
+const TZ = "Europe/Warsaw", CITY = "Warsaw";
+const SRC = () => `https://docs.google.com/document/d/${DOC_ID}/export?format=html&_=${Date.now()}`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean = s => (s || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
+const EMPTY = /^(—|-|–|n\/a|нет|)$/i;
+const TBC = /to be (confirmed|added)|tbc|tba|уточня|будет добавлен/i;
+let RU = false, model = null, lastOk = null, prevHash = "";
+const L = k => (RU ? {upd:"Обновлено",live:"Программа обновляется автоматически",off:"Нет связи — показана последняя версия",now:"Сейчас",next:"Дальше",map:"Открыть в Google Картах",lead:"Ведёт",over:"Прошло",earlier:"Уже прошло сегодня",meet:"Точка встречи",visit:"Что посетим",where:"Где",when:"Когда",more:"Подробнее",bio:"Информация о спикере скоро появится.",tbc:"уточняется",empty:"Программа дня появится позже.",err:"Не удалось загрузить программу. Проверьте, что документ открыт по ссылке.",today:"сегодня"}
+ : {upd:"Updated",live:"Program updates automatically",off:"Offline — showing the last saved version",now:"Now",next:"Up next",map:"Open in Google Maps",lead:"Led by",over:"Done",earlier:"Earlier today",meet:"Meeting point",visit:"What we will visit",where:"Where",when:"When",more:"More information",bio:"Speaker details coming soon.",tbc:"to be confirmed",empty:"Details for this day are coming soon.",err:"Could not load the program. Check that the document is shared by link.",today:"today"})[k];
+
+/* --- skyline: one seeded row of Old Town houses --- */
+{ let s = 7, r = () => (s = s * 16807 % 2147483647) / 2147483647, x = 0, h = "";
+  while (x < 1200) { const w = 34 + r() * 30, y = 70 + r() * 45; if (x < 500 || x > 640) {
+    h += `<path d="M${x} 170V${y + 14}L${x + w / 2} ${y}L${x + w} ${y + 14}V170Z" opacity="${.75 + r() * .25}"/>`;
+    for (let k = 0; k < 2; k++) h += `<rect x="${x + w * .22 + k * w * .34}" y="${y + 26}" width="${w * .2}" height="10" fill="#ffe7a3" opacity=".75"/>`; }
+    x += w + 2; }
+  $("#town").innerHTML = h; }
+
+/* --- parse the Google Doc HTML export --- */
+function unwrap(href) { try { const u = new URL(href); if (u.hostname.endsWith("google.com") && u.pathname === "/url") return u.searchParams.get("q") || href; } catch (e) {} return href; }
+function cellText(td) { return clean(td.textContent); }
+function parse(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  RU = /[а-яё]/i.test(doc.body.textContent);
+  const m = {title: "", days: [], places: [], guides: [], year: null};
+  let sec = "prog", day = null, item = null;
+  const kids = [...doc.body.children];
+  for (const el of kids) {
+    const tag = el.tagName, txt = clean(el.textContent);
+    if (tag === "H1") { if (!m.title) m.title = txt; continue; }
+    if (tag === "H2") { sec = /place|мест|локац/i.test(txt) ? "places" : /guide|speaker|спикер|гид|ведущ/i.test(txt) ? "guides" : "prog"; item = null; continue; }
+    if (sec === "prog") {
+      if (tag === "H3") { day = {name: txt, events: [], notes: []}; m.days.push(day); continue; }
+      if (tag === "TABLE" && day) {
+        const rows = [...el.querySelectorAll("tr")].map(tr => [...tr.children]);
+        if (!rows.length) continue;
+        const head = rows[0].map(cellText);
+        const idx = re => head.findIndex(h => re.test(h));
+        let ci = {t: idx(/time|врем/i), w: idx(/what|topic|тема|что|событ/i), l: idx(/led|speaker|who|спикер|ведущ|кто/i), p: head.findIndex(h => /place|where|мест|где/i.test(h) && !/meet|встреч|сбор/i.test(h)), mp: idx(/meet|встреч|сбор/i)};
+        const isHead = ci.t >= 0 || ci.w >= 0;
+        if (!isHead) ci = {t: 0, w: 1, l: 2, p: 3, mp: 4};
+        for (const r of rows.slice(isHead ? 1 : 0)) {
+          const g = i => (i >= 0 && r[i]) ? cellText(r[i]) : "";
+          if (!g(ci.t) && !g(ci.w)) continue;
+          day.events.push({time: g(ci.t), what: g(ci.w), lead: g(ci.l), place: g(ci.p), meet: g(ci.mp),
+            links: ci.p >= 0 && r[ci.p] ? [...r[ci.p].querySelectorAll("a")].map(a => ({t: clean(a.textContent), u: unwrap(a.href)})) : []});
+        }
+        continue;
+      }
+      if (day && txt) day.notes.push(txt);
+      continue;
+    }
+    if (sec === "places" && txt) {
+      const spans = [...el.querySelectorAll("span")]; const name = clean(spans[0]?.textContent || txt.split("(")[0]).replace(/[.:]$/, "");
+      const addr = (txt.match(/\(([^)]+)\)/) || [])[1] || "";
+      const links = [...el.querySelectorAll("a")].map(a => ({t: clean(a.textContent), u: unwrap(a.href)}));
+      m.places.push({name, addr, text: txt, links}); continue;
+    }
+    if (sec === "guides") {
+      if (tag === "H3") { item = {name: txt, paras: [], img: null, links: []}; m.guides.push(item); continue; }
+      if (item) { const im = el.querySelector("img"); if (im) { const src = im.getAttribute("src") || ""; if (/^https:\/\//.test(src) || /^data:image\/(jpeg|png|gif|webp);base64,/.test(src)) item.img = src; }
+        const ls = [...el.querySelectorAll("a")].map(a => ({t: clean(a.textContent), u: unwrap(a.href)}));
+        item.links.push(...ls);
+        let t = txt; ls.forEach(l => { if (l.t) t = clean(t.replace(l.t, "")); });
+        if (t && !/^\[photo\]$/i.test(t)) item.paras.push(t); }
+    }
+  }
+  const y = (m.title.match(/20\d\d/) || [])[0]; m.year = y ? +y : new Date().getFullYear();
+  return m;
+}
+
+/* --- helpers: places, maps, time --- */
+const words = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").split(" ").filter(w => w.length > 3 && !/^(street|ulica|улица)$/.test(w));
+function findPlace(part) { const a = new Set(words(part)); let best = null, sc = 0;
+  for (const p of model.places) { const n = words(p.name).filter(w => a.has(w)).length; if (n > sc) { sc = n; best = p; } }
+  return sc >= 2 || (sc === 1 && a.size <= 2) ? best : null; }
+const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+function placeParts(s) {
+  if (EMPTY.test(s)) return [];
+  return s.split(/;|\s\+\s/).map(x => clean(x.replace(/\((links?|см\.?)[^)]*\)/i, ""))).filter(Boolean).map(x => {
+    const p = findPlace(x), tbc = TBC.test(x) || (!p && !/\d/.test(x) && x.split(" ").length < 2);
+    return {label: p ? p.name : x, place: p, tbc, q: p ? `${p.name}, ${p.addr}, ${CITY}` : `${x}, ${CITY}`};
+  });
+}
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11,янв:0,фев:1,мар:2,апр:3,ма:4,июн:5,июл:6,авг:7,сен:8,окт:9,ноя:10,дек:11};
+function dayDate(name) { const d = name.match(/(\d{1,2})\s+([a-zа-яё]+)/i); if (!d) return null;
+  const k = Object.keys(MONTHS).find(k => d[2].toLowerCase().startsWith(k)); return k == null ? null : {y: model.year, m: MONTHS[k], d: +d[1]}; }
+function nowWarsaw() { const q = (new URLSearchParams(location.search).get("now") || "").match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/); /* ?now=2026-12-11T14:00 to preview a moment */
+  if (q) return {y: +q[1], m: +q[2] - 1, d: +q[3], min: +q[4] * 60 + +q[5]};
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {y: +p.year, m: +p.month - 1, d: +p.day, min: +p.hour * 60 + +p.minute}; }
+const times = s => (s.match(/\d{1,2}[:.]\d{2}/g) || []).map(t => { const [h, m] = t.split(/[:.]/); return +h * 60 + +m; });
+const icon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+
+/* --- render --- */
+/* Past days and the finished part of today fold into <details>; what a viewer opened stays open across refreshes. */
+const opened = new Set();
+document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? opened.add(d.dataset.k) : opened.delete(d.dataset.k); }, true);
+const plural = n => RU ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? "пункт" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "пункта" : "пунктов"}` : `${n} item${n === 1 ? "" : "s"}`;
+function evHtml(ev, di, ei, cls, badge) {
+  const [t1, ...t2] = ev.time.split(/[–—-]/);
+  return `<article class="ev ${cls}"><div class="t">${esc(clean(t1))}${t2.length ? `<span>– ${esc(clean(t2.join("-")))}</span>` : ""}</div><div>
+    ${badge ? `<span class="badge">${badge}</span>` : ""}
+    <button class="what" data-ev="${di}.${ei}">${esc(ev.what)}</button>
+    <div class="meta">${leadHtml(ev.lead, `<span class="muted">·</span>`)}${meetHtml(ev.meet, false)}</div>
+  </div></article>`;
+}
+function render() {
+  if (!model) return;
+  document.title = model.title || "Trip Program";
+  $("#title").textContent = model.title.split(/[:–—]/).slice(-1)[0].trim() || model.title;
+  $("#sub").textContent = model.title.includes(":") ? model.title.split(":")[0].trim() : "";
+  const now = nowWarsaw();
+  let nav = "", out = "", flagged = false;
+  model.days.forEach((day, di) => {
+    const dd = dayDate(day.name), isToday = dd && dd.y === now.y && dd.m === now.m && dd.d === now.d;
+    const past = dd && (dd.y * 400 + dd.m * 32 + dd.d) < (now.y * 400 + now.m * 32 + now.d);
+    nav += `<a href="#d${di}" class="${isToday ? "today" : ""} ${past ? "was" : ""}">${esc(day.name.split(",")[0])}${dd ? " " + dd.d : ""}</a>`;
+    let done = "", rest = "", nDone = 0;
+    day.events.forEach((ev, ei) => {
+      const [s, e] = times(ev.time); let cls = "", badge = "";
+      if (isToday && s != null) { const end = e ?? s + 60;
+        if (now.min >= s && now.min < end) { cls = "now"; badge = L("now"); flagged = true; }
+        else if (now.min >= end) cls = "past";
+        else if (!flagged) { badge = L("next"); flagged = true; } }
+      if (cls === "past") { done += evHtml(ev, di, ei, "", ""); nDone++; } else rest += evHtml(ev, di, ei, cls, badge);
+    });
+    const h2 = `<h2>${esc(day.name)}${isToday ? `<small>${L("today")}</small>` : ""}</h2>`;
+    if (past) {
+      const k = "d" + di;
+      out += `<details class="day fold" id="${k}" data-k="${k}" ${opened.has(k) ? "open" : ""}><summary>${h2}<span class="sum">${L("over")} · ${plural(day.events.length)}</span></summary>${rest || `<div class="empty">${L("empty")}</div>`}</details>`;
+      return;
+    }
+    out += `<section class="day" id="d${di}">${h2}`;
+    if (nDone) { const k = "e" + di;
+      out += `<details class="fold earlier" data-k="${k}" ${opened.has(k) ? "open" : ""}><summary><span class="sum">${L("earlier")} · ${plural(nDone)}</span></summary>${done}</details>`; }
+    out += rest || (nDone ? "" : `<div class="empty">${L("empty")}</div>`);
+    out += `</section>`;
+  });
+  $("#days").innerHTML = nav; $("#prog").innerHTML = out;
+}
+function status(ok) {
+  const t = lastOk ? new Intl.DateTimeFormat(RU ? "ru" : "en-GB", {hour: "2-digit", minute: "2-digit"}).format(lastOk) : "—";
+  $("#status").innerHTML = `<span class="dot ${ok ? "" : "off"}"></span><span>${ok ? L("live") : L("off")} · ${L("upd")} ${esc(t)}</span>`;
+}
+
+/* --- dialogs --- */
+const dlg = $("#dlg");
+function open(html) { $("#dlgc").innerHTML = html; dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", ""); }
+$("#x").onclick = () => dlg.close();
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+const linkList = ls => ls.filter(l => /^https:\/\//.test(l.u)).map(l => `<a class="pl" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t || L("more"))} ↗</a>`).join(" ");
+/* Clickable only for people who have their own entry in the Guides section; everyone else is plain text. */
+function leadHtml(lead, sep) {
+  if (EMPTY.test(lead)) return "";
+  const names = lead.split(/\s*(?:,|&|\band\b|\bи\b)\s*/).filter(Boolean);
+  if (!names.some(guideFor)) return `<span class="muted">${esc(lead)}</span>`;
+  return names.map(n => guideFor(n) ? `<button class="who" data-who="${esc(n)}">${esc(n)}</button>` : `<span class="muted">${esc(n)}</span>`).join(sep);
+}
+/* Map pin = meeting point only (column "Meeting point" / "Точка встречи"). Nothing shown until it is filled in. */
+function meetHtml(s, big) {
+  if (!s || EMPTY.test(s) || TBC.test(s)) return "";
+  const p = findPlace(s), q = p ? `${p.name}, ${p.addr}, ${CITY}` : `${s}, ${CITY}`;
+  return big ? `<p>${esc(s)}</p><p><a class="pl big" href="${esc(mapUrl(q))}" target="_blank" rel="noopener">${icon}${L("map")}</a></p>`
+    : `<a class="pl" href="${esc(mapUrl(q))}" target="_blank" rel="noopener">${icon}${esc(L("meet"))}: ${esc(s)}</a>`;
+}
+function guideFor(n) { const a = n.toLowerCase(); return model.guides.find(g => g.name.toLowerCase() === a) || model.guides.find(g => g.name.toLowerCase().includes(a.split(" ")[0]) && a.includes(g.name.toLowerCase().split(" ")[0])); }
+function showWho(n) {
+  const g = guideFor(n);
+  const paras = g ? g.paras.filter(p => !/^\[.*\]$/.test(p)) : [];
+  open(`<h3>${esc(g ? g.name : n)}</h3>${g && g.img ? `<img src="${esc(g.img)}" alt="">` : ""}
+    ${paras.length ? paras.map(p => `<p>${esc(p)}</p>`).join("") : `<p class="muted">${L("bio")}</p>`}
+    ${g && g.links.length ? `<p>${linkList(g.links)}</p>` : ""}${eventsBy(n)}`);
+}
+function eventsBy(n) { const a = n.toLowerCase().split(" ")[0], rows = [];
+  model.days.forEach(d => d.events.forEach(e => { if (e.lead.toLowerCase().includes(a)) rows.push(`<p><b>${esc(d.name)}, ${esc(e.time)}</b><br>${esc(e.what)}</p>`); }));
+  return rows.length ? `<div class="lbl">${RU ? "В программе" : "On the program"}</div>${rows.join("")}` : ""; }
+function showEv(k) {
+  const [di, ei] = k.split(".").map(Number), d = model.days[di], ev = d.events[ei];
+  const places = placeParts(ev.place);
+  let h = `<h3>${esc(ev.what)}</h3><div class="lbl">${L("when")}</div><p>${esc(d.name)}, ${esc(ev.time)}</p>`;
+  if (!EMPTY.test(ev.lead)) h += `<div class="lbl">${L("lead")}</div><p>${leadHtml(ev.lead, ", ")}</p>`;
+  const mp = meetHtml(ev.meet, true);
+  if (mp) h += `<div class="lbl">${L("meet")}</div>${mp}`;
+  const seen = places.filter(p => p.place);
+  if (seen.length) { h += `<div class="lbl">${L("visit")}</div>`;
+    seen.forEach(p => { h += `<p><b>${esc(p.place.name)}</b></p><p>${esc(p.place.text.replace(p.place.name, "").replace(/^\s*\([^)]*\)\.?\s*/, "").replace(/More information|Website and tickets/gi, "").trim())}</p>${p.place.links.length ? `<p>${linkList(p.place.links)}</p>` : ""}`; }); }
+  open(h);
+}
+document.addEventListener("click", e => { const a = e.target.closest("nav a"); if (a) { const d = document.querySelector(a.getAttribute("href")); if (d && d.tagName === "DETAILS") d.open = true; } });
+document.addEventListener("click", e => { const w = e.target.closest("[data-who]"), v = e.target.closest("[data-ev]");
+  if (w) showWho(w.dataset.who); else if (v) showEv(v.dataset.ev); });
+
+/* --- load + refresh every minute --- */
+async function load() {
+  try {
+    const r = await fetch(SRC(), {cache: "no-store"}); if (!r.ok) throw new Error(r.status);
+    const html = await r.text(); lastOk = new Date();
+    if (html.length !== prevHash.length || html.replace(/ust=\d+|usg=[\w-]+/g, "") !== prevHash) {
+      prevHash = html.replace(/ust=\d+|usg=[\w-]+/g, ""); model = parse(html);
+      try { localStorage.setItem("trip-doc", html); localStorage.setItem("trip-at", lastOk.toISOString()); } catch (e) {}
+      if (!dlg.open) render();
+    }
+    status(true);
+  } catch (e) {
+    if (!model) { try { const c = localStorage.getItem("trip-doc"); if (c) { model = parse(c); lastOk = new Date(localStorage.getItem("trip-at")); render(); } } catch (x) {} }
+    if (!model) $("#prog").innerHTML = `<div class="err">${L("err")}</div>`;
+    status(false);
+  }
+}
+load();
+setInterval(load, 60000);
+setInterval(render, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+}
+</script>
+</body>
+</html>
