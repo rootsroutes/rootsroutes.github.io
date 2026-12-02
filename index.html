@@ -124,13 +124,15 @@ function cellText(td) { return clean(td.textContent); }
 function parse(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   RU = /[а-яё]/i.test(doc.body.textContent);
-  const m = {title: "", days: [], places: [], guides: [], year: null};
+  const m = {title: "", intro: [], days: [], places: [], guides: [], year: null};
+  let seenH2 = false;
   let sec = "prog", day = null, item = null;
   const kids = [...doc.body.children];
   for (const el of kids) {
     const tag = el.tagName, txt = clean(el.textContent);
     if (tag === "H1") { if (!m.title) m.title = txt; continue; }
-    if (tag === "H2") { sec = /place|мест|локац/i.test(txt) ? "places" : /guide|speaker|спикер|гид|ведущ/i.test(txt) ? "guides" : "prog"; item = null; continue; }
+    if (tag !== "H2" && !seenH2) { if (txt) m.intro.push(txt); continue; } /* text between the title and the first section = subtitle */
+    if (tag === "H2") { seenH2 = true; sec = /place|мест|локац/i.test(txt) ? "places" : /guide|speaker|спикер|гид|ведущ/i.test(txt) ? "guides" : "prog"; item = null; continue; }
     if (sec === "prog") {
       if (tag === "H3") { day = {name: txt, events: [], notes: []}; m.days.push(day); continue; }
       if (tag === "TABLE" && day) {
@@ -167,7 +169,7 @@ function parse(html) {
         if (t && !/^\[photo\]$/i.test(t)) item.paras.push(t); }
     }
   }
-  const y = (m.title.match(/20\d\d/) || [])[0]; m.year = y ? +y : new Date().getFullYear();
+  const y = ((m.title + " " + m.intro.join(" ")).match(/20\d\d/) || [])[0]; m.year = y ? +y : new Date().getFullYear();
   return m;
 }
 
@@ -210,8 +212,8 @@ function evHtml(ev, di, ei, cls, badge) {
 function render() {
   if (!model) return;
   document.title = model.title || "Trip Program";
-  $("#title").textContent = model.title.split(/[:–—]/).slice(-1)[0].trim() || model.title;
-  $("#sub").textContent = model.title.includes(":") ? model.title.split(":")[0].trim() : "";
+  $("#title").textContent = model.title || "Trip Program";
+  $("#sub").textContent = model.intro.join(" · ");
   const now = nowWarsaw();
   let nav = "", out = "", flagged = false;
   model.days.forEach((day, di) => {
