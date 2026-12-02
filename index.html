@@ -9,7 +9,9 @@
 <style>
 /* Живая программа поездки. Источник — Google Doc (публичный экспорт HTML), перечитывается раз в минуту.
    Изменить документ: DOC_ID ниже. */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16110d);--ink:light-dark(#1d1410,#f6ede2);--soft:light-dark(#6c5a4e,#bba999);--line:light-dark(#ead9c4,#3a2d24);--card:light-dark(#ffffff,#211913);--red:light-dark(#c8102e,#ff5a6e);--gold:#f3b61f;--sky:light-dark(#ffd76a,#2a1d14)}
+:root{color-scheme:light;--bg:#fffaf0;--ink:#1d1410;--soft:#6c5a4e;--line:#ead9c4;--card:#ffffff;--red:#c8102e;--gold:#f3b61f;--sky:#ffd76a;--subc:#5a3d1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16110d;--ink:#f6ede2;--soft:#bba999;--line:#3a2d24;--card:#211913;--red:#ff5a6e;--sky:#2a1d14;--subc:#e6c98f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16110d;--ink:#f6ede2;--soft:#bba999;--line:#3a2d24;--card:#211913;--red:#ff5a6e;--sky:#2a1d14;--subc:#e6c98f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -17,7 +19,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 .wrap{max-width:900px;margin:0 auto}
 header{background:var(--sky);position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
 header h1{font:800 clamp(28px,5.4vw,48px)/1.05 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px;max-width:18ch;position:relative;z-index:1}
-header .sub{font-weight:600;color:light-dark(#5a3d1f,#e6c98f);position:relative;z-index:1;margin:0}
+header .sub{font-weight:600;color:var(--subc);position:relative;z-index:1;margin:0}
 .sky{display:block;width:100%;height:clamp(110px,18vw,170px);margin-top:12px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
@@ -33,7 +35,7 @@ main{padding-bottom:64px}
 .ev{display:grid;grid-template-columns:minmax(92px,max-content) minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
 .ev .t{font:800 20px/1.2 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ev .t span{display:block;font:600 13px Manrope,sans-serif;color:var(--soft);letter-spacing:0}
-.ev.now{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:14px;padding-inline:12px;border-top-color:transparent}
+.ev.now{background:rgba(243,182,31,.18);border-radius:14px;padding-inline:12px;border-top-color:transparent}
 .fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary h2{margin:0}
@@ -47,11 +49,13 @@ main{padding-bottom:64px}
 .earlier{border-top:1px solid var(--line);padding:12px 0}
 .earlier[open] .ev{opacity:.6}
 nav a.was{color:var(--soft)}
+nav .sh{display:none}
+@media(max-width:480px){nav .lg{display:none}nav .sh{display:inline}nav a{padding:9px 12px;font-size:14px}nav .wrap{gap:6px}.dlg h3{font-size:19px}.dlg{padding:20px 18px 18px}}
 .badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:6px}
-.what{all:unset;cursor:pointer;font-weight:800;font-size:18px;line-height:1.3;display:block}
+.what{all:unset;cursor:pointer;font-weight:800;font-size:18px;line-height:1.3;display:block;padding-block:4px;-webkit-tap-highlight-color:transparent}
 .what:hover,.what:focus-visible{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px}
-.who{all:unset;cursor:pointer;font-weight:600;border-bottom:2px solid var(--gold)}
+.who{all:unset;cursor:pointer;font-weight:600;border-bottom:2px solid var(--gold);padding-top:8px;margin-top:-8px;-webkit-tap-highlight-color:transparent}
 .who:hover,.who:focus-visible{color:var(--red)}
 .pl{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card)}
 .pl:hover{border-color:var(--red);color:var(--red)}
@@ -219,7 +223,7 @@ function render() {
   model.days.forEach((day, di) => {
     const dd = dayDate(day.name), isToday = dd && dd.y === now.y && dd.m === now.m && dd.d === now.d;
     const past = dd && (dd.y * 400 + dd.m * 32 + dd.d) < (now.y * 400 + now.m * 32 + now.d);
-    nav += `<a href="#d${di}" class="${isToday ? "today" : ""} ${past ? "was" : ""}">${esc(day.name.split(",")[0])}${dd ? " " + dd.d : ""}</a>`;
+    nav += `<a href="#d${di}" class="${isToday ? "today" : ""} ${past ? "was" : ""}"><span class="lg">${esc(day.name.split(",")[0])}</span><span class="sh">${esc(day.name.split(",")[0].slice(0, RU ? 2 : 3))}</span>${dd ? " " + dd.d : ""}</a>`;
     let done = "", rest = "", nDone = 0;
     day.events.forEach((ev, ei) => {
       const [s, e] = times(ev.time); let cls = "", badge = "";
@@ -245,7 +249,7 @@ function render() {
 }
 function status(ok) {
   const t = lastOk ? new Intl.DateTimeFormat(RU ? "ru" : "en-GB", {hour: "2-digit", minute: "2-digit"}).format(lastOk) : "—";
-  $("#status").innerHTML = `<span class="dot ${ok ? "" : "off"}"></span><span>${ok ? L("live") : L("off")} · ${L("upd")} ${esc(t)}</span>`;
+  $("#status").innerHTML = `<span><span class="dot ${ok ? "" : "off"}"></span>&nbsp; ${ok ? L("live") : L("off")} · ${L("upd")} ${esc(t)}</span>`;
 }
 
 /* --- dialogs --- */
